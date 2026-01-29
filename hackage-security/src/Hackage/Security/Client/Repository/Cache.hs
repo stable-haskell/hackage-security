@@ -35,6 +35,7 @@ import Hackage.Security.Util.Checked
 import Hackage.Security.Util.Exit
 import Hackage.Security.Util.IO
 import Hackage.Security.Util.Path
+import GHC.Stack (HasCallStack)
 
 -- | Location and layout of the local cache
 data Cache = Cache {
@@ -202,7 +203,7 @@ getIndexIdx cache = do
       Left  _   -> throwIO $ userError "Could not read index. Did you call 'checkForUpdates'?"
       Right idx -> return idx
 
-withIndex :: Cache -> (Handle -> IO a) -> IO a
+withIndex :: HasCallStack => Cache -> (Handle -> IO a) -> IO a
 withIndex cache = withFile (cachedIndexPath cache FUn) ReadMode
 
 -- | Delete a previously downloaded remote file

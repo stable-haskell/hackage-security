@@ -53,6 +53,7 @@ import Hackage.Security.Util.Pretty
 import Hackage.Security.Util.Some
 import Hackage.Security.Util.Exit
 import qualified Hackage.Security.Client.Repository.Cache as Cache
+import GHC.Stack (HasCallStack)
 
 {-------------------------------------------------------------------------------
   Server capabilities
@@ -357,6 +358,7 @@ pickDownloadMethod RemoteConfig{..} attemptNr remoteFile =
 
 -- | Download the specified file using the given download method
 getFile :: forall fs typ. Throws SomeRemoteError
+        => HasCallStack
         => RemoteConfig          -- ^ Internal configuration
         -> AttemptNr             -- ^ Did a security check previously fail?
         -> RemoteFile fs typ     -- ^ File to get
@@ -381,8 +383,9 @@ getFile cfg@RemoteConfig{..} attemptNr remoteFile method =
     headers = httpRequestHeaders cfg attemptNr
 
     -- Get any file from the server, without using incremental updates
-    download :: HasFormat fs f -> Verify (Some (HasFormat fs), RemoteTemp typ)
+    download :: HasCallStack => HasFormat fs f -> Verify (Some (HasFormat fs), RemoteTemp typ)
     download format = do
+        liftIO $ putStrLn $ "**getFile** cfgCache = " ++ show (Cache.cacheRoot cfgCache)
         (tempPath, h) <- openTempFile (Cache.cacheRoot cfgCache) (uriTemplate uri)
         liftIO $ do
           httpGet headers uri $ \responseHeaders bodyReader -> do

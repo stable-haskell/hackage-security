@@ -100,6 +100,8 @@ import qualified Network.URI             as URI
 
 import Hackage.Security.Util.Pretty
 
+import GHC.Stack (HasCallStack)
+
 {-------------------------------------------------------------------------------
   Paths
 -------------------------------------------------------------------------------}
@@ -118,16 +120,23 @@ newtype Path a = Path FilePath -- always a Posix style path internally
   deriving (Show, Eq, Ord)
 
 mkPathNative :: FilePath -> Path a
-mkPathNative = Path . FP.Posix.joinPath . FP.Native.splitDirectories
+mkPathNative = Path . canonicalisePathSeparator
 
 unPathNative :: Path a -> FilePath
-unPathNative (Path fp) = FP.Native.joinPath . FP.Posix.splitDirectories $ fp
+unPathNative (Path fp) = fp
 
 mkPathPosix :: FilePath -> Path a
 mkPathPosix = Path
 
 unPathPosix :: Path a -> FilePath
 unPathPosix (Path fp) = fp
+
+canonicalisePathSeparator :: FilePath -> FilePath
+canonicalisePathSeparator = map replaceSeparator
+  where
+    replaceSeparator c
+      | FP.Native.isPathSeparator c = FP.Posix.pathSeparator
+      | otherwise = c
 
 -- | Reinterpret the root of a path
 --
@@ -273,7 +282,7 @@ fromFilePath fp
 makeAbsolute :: FsPath -> IO (Path Absolute)
 makeAbsolute (FsPath p) = mkPathNative <$> toAbsoluteFilePath p
 
-fromAbsoluteFilePath :: FilePath -> Path Absolute
+fromAbsoluteFilePath :: HasCallStack => FilePath -> Path Absolute
 fromAbsoluteFilePath fp
   | FP.Native.isAbsolute fp = mkPathNative fp
   | otherwise               = error ("fromAbsoluteFilePath: not an absolute path: " ++ fp)
@@ -291,7 +300,7 @@ withFile path mode callback = do
 -- | Wrapper around 'openBinaryTempFileWithDefaultPermissions'
 --
 -- NOTE: The caller is responsible for cleaning up the temporary file.
-openTempFile' :: FsRoot root => Path root -> String -> IO (Path Absolute, Handle)
+openTempFile' :: (HasCallStack, FsRoot root) => Path root -> String -> IO (Path Absolute, Handle)
 openTempFile' path template = do
     filePath <- toAbsoluteFilePath path
     (tempFilePath, h) <- IO.openBinaryTempFileWithDefaultPermissions filePath template
@@ -362,7 +371,7 @@ removeFile path = do
     filePath <- toAbsoluteFilePath path
     Dir.removeFile filePath
 
-getTemporaryDirectory :: IO (Path Absolute)
+getTemporaryDirectory :: HasCallStack => IO (Path Absolute)
 getTemporaryDirectory = fromAbsoluteFilePath <$> Dir.getTemporaryDirectory
 
 -- | Return the immediate children of a directory

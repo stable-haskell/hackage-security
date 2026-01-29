@@ -73,6 +73,7 @@ import Hackage.Security.Util.Pretty
 import Hackage.Security.Util.Some
 import Hackage.Security.Util.Stack
 import qualified Hackage.Security.Key.Env as KeyEnv
+import GHC.Stack (HasCallStack)
 
 {-------------------------------------------------------------------------------
   Checking for updates
@@ -646,7 +647,7 @@ data IndexCallbacks = IndexCallbacks {
 -- files from the index.
 --
 -- Should only be called after 'checkForUpdates'.
-withIndex :: Repository down -> (IndexCallbacks -> IO a) -> IO a
+withIndex :: HasCallStack => Repository down -> (IndexCallbacks -> IO a) -> IO a
 withIndex rep@Repository{..} callback = do
     -- We need the cached root information in order to resolve key IDs and
     -- verify signatures. Note that whenever we read a JSON file, we verify

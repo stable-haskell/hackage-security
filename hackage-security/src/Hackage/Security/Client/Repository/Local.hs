@@ -16,6 +16,7 @@ import Hackage.Security.Util.IO
 import Hackage.Security.Util.Path
 import Hackage.Security.Util.Pretty
 import Hackage.Security.Util.Some
+import GHC.Stack (HasCallStack)
 
 -- | Location of the repository
 --
@@ -31,7 +32,8 @@ type LocalRepo = Path Absolute
 --
 -- It uses the same cache as the remote repository.
 withRepository
-  :: LocalRepo                       -- ^ Location of local repository
+  :: HasCallStack
+  => LocalRepo                       -- ^ Location of local repository
   -> Cache                           -- ^ Location of local cache
   -> RepoLayout                      -- ^ Repository layout
   -> IndexLayout                     -- ^ Index layout

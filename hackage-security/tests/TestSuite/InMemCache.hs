@@ -86,7 +86,7 @@ initLocalState layout = LocalState {
 -------------------------------------------------------------------------------}
 
 -- | Get a cached file (if available)
-get :: MVar LocalState -> Path Absolute -> CachedFile -> IO (Maybe (Path Absolute))
+get :: HasCallStack => MVar LocalState -> Path Absolute -> CachedFile -> IO (Maybe (Path Absolute))
 get state cacheTempDir cachedFile =
       case cachedFile of
         CachedRoot      -> serve "root.json"      $ render cachedRoot
@@ -116,7 +116,7 @@ getRoot :: MVar LocalState -> Path Absolute -> IO (Path Absolute)
 getRoot state cacheTempDir =
     needRoot `fmap` get state cacheTempDir CachedRoot
 
-withIndex :: MVar LocalState -> Path Absolute -> (Handle -> IO a) -> IO a
+withIndex :: HasCallStack => MVar LocalState -> Path Absolute -> (Handle -> IO a) -> IO a
 withIndex state cacheTempDir action = do
     st <- readMVar state
     case cachedIndex st of

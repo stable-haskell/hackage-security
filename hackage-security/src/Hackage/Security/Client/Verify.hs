@@ -19,6 +19,7 @@ import Data.IORef
 
 import Hackage.Security.Util.IO
 import Hackage.Security.Util.Path
+import GHC.Stack (HasCallStack)
 
 {-------------------------------------------------------------------------------
   Verification monad
@@ -88,7 +89,7 @@ ifVerified handler = Verify $ do
 -- | Create a short-lived temporary file
 --
 -- Creates the directory where the temp file should live if it does not exist.
-openTempFile :: FsRoot root
+openTempFile :: (HasCallStack, FsRoot root)
              => Path root  -- ^ Temp directory
              -> String     -- ^ Template
              -> Verify (Path Absolute, Handle)
